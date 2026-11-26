@@ -1,0 +1,55 @@
+name: Capture market signal evidence
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  contents: write
+jobs:
+  capture:
+    if: contains(${{ github.event.issue.labels.*.name }}, 'market-signal')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append evidence record
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_CREATED_AT: ${{ github.event.issue.created_at }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import json, os, re, hashlib
+          from pathlib import Path
+          body=os.environ.get('ISSUE_BODY','')
+          m=re.search(r'Experiment:\s*(EXP-\d{3})',body)
+          rec={
+            'record_type':'MARKET_SIGNAL_OBSERVATION',
+            'standing':'OBSERVATION_ONLY',
+            'experiment_id':m.group(1) if m else 'UNKNOWN',
+            'issue_number':int(os.environ['ISSUE_NUMBER']),
+            'issue_url':os.environ['ISSUE_URL'],
+            'issue_title':os.environ['ISSUE_TITLE'],
+            'github_actor':os.environ['ISSUE_AUTHOR'],
+            'observed_at':os.environ['ISSUE_CREATED_AT'],
+            'source':'PUBLIC_GITHUB_EXECUTION_SURFACE',
+            'body_sha256':hashlib.sha256(body.encode()).hexdigest(),
+            'claims':{'validated':False,'customer':False,'revenue':False,'empirical_probability':False}
+          }
+          p=Path('evidence/signals.jsonl')
+          existing=p.read_text().splitlines() if p.exists() else []
+          key=f'\"issue_number\": {rec[\"issue_number\"]}'
+          if not any(key in x for x in existing):
+              with p.open('a',encoding='utf-8') as f:
+                  f.write(json.dumps(rec,sort_keys=True)+'\n')
+          PY
+      - name: Commit evidence
+        run: |
+          git config user.name "OGX Evidence Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add evidence/signals.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -m "Record market signal issue #${{ github.event.issue.number }}"
+          git push

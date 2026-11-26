@@ -1,7 +1,7 @@
 ﻿<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OGX AI Governance</title><link rel="stylesheet" href="/ogx-wave1-market-validation/styles.css"></head><body><div class="wrap">
 <span class="badge">EXP-002 Â· WAVE-1 Â· LOCAL TEST SURFACE</span><h1>Operational AI Governance</h1><p>Translate AI governance into authority boundaries, controls and evidence requirements.</p>
 <div class="card"><h2>What you get</h2><p>AI Governance Diagnostic</p><p class="muted">Exploratory OGX validation surface. Submission is a market signal, not a contract, sale, qualification or guarantee.</p></div>
-<div class="card"><h2>Signal form</h2><form id="f"><div class="grid"><div><label>Email or contact alias</label><input name="contact" required></div><div><label>Role / profile</label><input name="role"></div></div><label>How relevant is this problem?</label><select name="relevance"><option value="5">Very relevant</option><option value="4">Relevant</option><option value="3">Neutral</option><option value="2">Weak</option><option value="1">Not relevant</option></select><label>What are you trying to solve?</label><textarea name="problem" rows="4"></textarea><label><input type="checkbox" name="intent" style="width:auto"> I want the AI Governance Diagnostic</label><button type="submit">Submit exploratory signal</button><div id="status" class="muted"></div></form></div>
+<div class="card"><h2>Signal form</h2><form id="f"><label>Role / profile</label><input name="role"><label>How relevant is this problem?</label><select name="relevance"><option value="5">Very relevant</option><option value="4">Relevant</option><option value="3">Neutral</option><option value="2">Weak</option><option value="1">Not relevant</option></select><label>What are you trying to solve?</label><textarea name="problem" rows="4"></textarea><label><input type="checkbox" name="intent" style="width:auto"> I want the AI Governance Diagnostic</label><button type="submit">Submit exploratory signal</button><div id="status" class="muted"></div></form></div>
 <div class="card"><h2>Evidence boundary</h2><p class="muted">SIGNAL != PURCHASE Â· SUBMISSION != VALIDATION Â· INTEREST != REVENUE Â· ONE RESPONSE != MARKET DEMAND</p></div></div>
 <script>
 document.getElementById('f').addEventListener('submit',function(e){
@@ -16,8 +16,9 @@ document.getElementById('f').addEventListener('submit',function(e){
     'High intent: '+(e.target.intent.checked?'YES':'NO')+'\n\n'+
     'Signal only — not a purchase, contract, or validation.'
   );
-  window.open('https://github.com/DudeStunna1/ogx-wave1-market-validation/issues/new?title='+title+'&body='+body,'_blank');
+  window.open('https://github.com/DudeStunna1/ogx-wave1-market-validation/issues/new?labels=market-signal&title='+title+'&body='+body,'_blank');
   document.getElementById('status').textContent='A GitHub issue form was opened. Submission requires GitHub sign-in.';
 });
 </script></body></html>
+
 
